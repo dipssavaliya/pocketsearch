@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 public class InvertedIndex {
+  private int totalLength = 0; // new field: sum of all PDF lengths
+
   private final Tokenizer tokenizer = new Tokenizer();
 
   // word -> list of (docId, count)--posting--docId,count
@@ -19,9 +21,13 @@ public class InvertedIndex {
     List<String> tokens = tokenizer.tokenize(text);
 
     // Step 2: save the document length example: docid-1,total token:500
+    if (docLengths.containsKey(docId)) {
+      throw new IllegalArgumentException("Duplicate docId: " + docId);
+    }
     docLengths.put(docId, tokens.size());
+    totalLength = totalLength + tokens.size(); // ← moved here: inside the method
 
-    // Step 3: count each word in this document example: hell0:20
+    // Step 3: count each word in this document example: hello:20
     Map<String, Integer> counts = new HashMap<>();
     for (String word : tokens) {
       if (counts.containsKey(word)) {
@@ -30,6 +36,7 @@ public class InvertedIndex {
         counts.put(word, 1); // first time: start at 1
       }
     }
+
     // Step 4: add one posting per word-- example: hello-dociD:1,count:20
     for (String word : counts.keySet()) {
       int count = counts.get(word);
@@ -48,7 +55,7 @@ public class InvertedIndex {
     return new ArrayList<Posting>(); // word not found: empty list
   }
 
-  // return document lenth - takes docID-1, returns : 500
+  // return document length - takes docID-1, returns : 500
   public int docLength(int docId) {
     if (docLengths.containsKey(docId)) {
       return docLengths.get(docId);
@@ -61,4 +68,11 @@ public class InvertedIndex {
     return docLengths.size();
   }
 
+  // average PDF length (BM25 needs it)
+  public double averageDocLength() {
+    if (docLengths.isEmpty()) {
+      return 0;
+    }
+    return (double) totalLength / docLengths.size();
+  }
 }

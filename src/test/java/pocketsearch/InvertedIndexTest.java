@@ -1,6 +1,7 @@
 package pocketsearch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,5 +52,11 @@ public class InvertedIndexTest {
     assertEquals(7, index.docLength(2));
     assertEquals(4, index.docLength(3));
     assertEquals(3, index.docCount());
+  }
+
+  @Test
+  void duplicateDocIdThrows() {
+    assertThrows(IllegalArgumentException.class,
+        () -> index.addDocument(1, "Some new text"));
   }
 }
