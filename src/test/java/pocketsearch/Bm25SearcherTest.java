@@ -21,7 +21,7 @@ public class Bm25SearcherTest {
     searcher = new Bm25Searcher(index);
   }
 
-  // helper: just the PDF IDs, in result order
+  // doc ids in result order
   private List<Integer> ids(List<SearchResult> results) {
     List<Integer> ids = new ArrayList<Integer>();
     for (SearchResult r : results) {
@@ -36,7 +36,7 @@ public class Bm25SearcherTest {
   }
 
   @Test
-  void shorterPdfRanksFirst() {
+  void shorterDocumentRanksFirst() {
     assertEquals(List.of(1, 2), ids(searcher.search("vitamin bone", 10)));
   }
 
@@ -47,7 +47,7 @@ public class Bm25SearcherTest {
   }
 
   @Test
-  void onlyPdfsWithTheWordAreReturned() {
+  void onlyDocumentsWithTheWordAreReturned() {
     assertEquals(List.of(3), ids(searcher.search("heart", 10)));
   }
 
@@ -59,5 +59,14 @@ public class Bm25SearcherTest {
   @Test
   void unknownWordGivesNoResults() {
     assertEquals(List.of(), ids(searcher.search("pizza", 10)));
+  }
+
+  @Test
+  void equalScoresAreOrderedByDocId() {
+    InvertedIndex same = new InvertedIndex();
+    same.addDocument(9, "heart health");
+    same.addDocument(4, "heart health");
+    same.addDocument(6, "heart health");
+    assertEquals(List.of(4, 6), ids(new Bm25Searcher(same).search("heart", 2)));
   }
 }
